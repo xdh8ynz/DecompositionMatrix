@@ -1,6 +1,6 @@
 /************************************************************
-                ÐÀÇËÎÆÅÍÈÅ ÌÀÒÐÈÖÛ
-            íà îñíîâå ñîáñòâåííûõ âåêòîðîâ
+                РАЗЛОЖЕНИЕ МАТРИЦЫ
+            на основе собственных векторов
 *************************************************************/
 
 
@@ -14,15 +14,14 @@
 #include <iomanip>
 #include <stdlib.h>
 #include <math.h>
-#include <locale.h>
 
 #define EPS 0.001
 
 using namespace std;
 
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ âû÷èñëåíèå ÍÎÄ äâóõ ÷èñåë,
-// èñïîëüçóþùàÿ îñòàòîê îò äåëåíèÿ
+// Функция, реализующая вычисление НОД двух чисел,
+// использующая остаток от деления
 long long int nod(long long int a, long long int b)
 {
     while (1)
@@ -37,13 +36,13 @@ long long int nod(long long int a, long long int b)
 }
 
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ âû÷èñëåíèå ÍÎÊ äâóõ ÷èñåë
+// Функция, реализующая вычисление НОК двух чисел
 long long int nok(long long int a, long long int b)
 {
     return (a*b)/nod(a,b);
 }
 
-// Âñïîìîãàòåëüíàÿ ôóíêöèÿ äëÿ âû÷èñëåíèÿ ÍÎÊ íåñêîëüêèõ ÷èñåë
+// Вспомогательная функция для вычисления НОК нескольких чисел
 long long int lcm_(long long int a, long long int b)
 {
     long long int tmp = nod(a,b);
@@ -51,27 +50,27 @@ long long int lcm_(long long int a, long long int b)
 }
 
 
-//********ÂÑÏÎÌÎÃÀÒÅËÜÍÛÅ ÔÓÍÊÖÈÈ ÄËß ÇÀÄÀÍÈß A*************//
+//********ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ЗАДАНИЯ A*************//
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ íàõîæäåíèå îïðåäåëèòåëÿ (ìåòîä Ëàïëàñà)
+// Функция, реализующая нахождение определителя (метод Лапласа)
 long long determinant(long long** matrix, int n)
 {
 	long long det = 0;
 	long long sign = 1;
 
-	// Áàçîâûé ñëó÷àé: ìàòðèöà 1x1
+	// Базовый случай: матрица 1x1
 	if (n == 1)
     {
 		det = matrix[0][0];
 	}
-	// Áàçîâûé ñëó÷àé: ìàòðèöà 2x2
+	// Базовый случай: матрица 2x2
 	else if (n == 2)
 	{
 		det = (matrix[0][0] * matrix[1][1])
 			- (matrix[0][1] * matrix[1][0]);
 	}
 
-	// Ðåêóðñèâíàÿ îáðàáîòêà îñòàâøèõñÿ ñëó÷àÿõ
+	// Рекурсивная обработка оставшихся случаях
 	else
 	{
 		for (int i = 0; i < n; i++)
@@ -111,7 +110,7 @@ long long determinant(long long** matrix, int n)
 	return det;
 }
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ ïîèñê êîýôôèöèåíòîâ õàðàêòåðèñòè÷åñêîãî ìíîãî÷ëåíà
+// Функция, реализующая поиск коэффициентов характеристического многочлена
 void search_for_coefficients(vector <vector <long long int>> A,
                              vector <long long int> &polynom, int n, long long int zn)
 {
@@ -137,7 +136,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
         S *= -1;
     polynom[pos++] = S;
 
-    // S2 - ñóììà ãëàâíûõ ìèíîðîâ 2x2
+    // S2 - сумма главных миноров 2x2
     if (flag == 0)
         return;
     S = 0;
@@ -163,7 +162,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S3 - ñóììà ãëàâíûõ ìèíîðîâ 3x3
+    // S3 - сумма главных миноров 3x3
     if (flag == 0)
         return;
     S = 0;
@@ -190,7 +189,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S4 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 4x4
+    // S4 - сумма главных миноров порядка 4x4
     if (flag == 0)
         return;
     S = 0;
@@ -221,7 +220,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S5 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 5x5
+    // S5 - сумма главных миноров порядка 5x5
     if (flag == 0)
     {
         return;
@@ -258,7 +257,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S6 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 6x6
+    // S6 - сумма главных миноров порядка 6x6
     if (flag == 0)
     {
         return;
@@ -299,7 +298,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S7 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 7x7
+    // S7 - сумма главных миноров порядка 7x7
     if (flag == 0)
         return;
     S = 0;
@@ -343,7 +342,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S8 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 8x8
+    // S8 - сумма главных миноров порядка 8x8
     if (flag == 0)
         return;
     S = 0;
@@ -391,7 +390,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S9 - ñóììà ãëàâíûõ ìèíîðîâ ïîðÿäêà 9x9
+    // S9 - сумма главных миноров порядка 9x9
     if (flag == 0)
     {
         return;
@@ -445,8 +444,8 @@ void search_for_coefficients(vector <vector <long long int>> A,
     polynom[pos++] = S;
     flag -= 1;
 
-    // S10 - ñóììà ãëàâíûõ ìèíîðîâ 10x10 (òàêîé ìèíîð ìîæåò áûòü îäèí,
-    // ò.ê. 10 - ìàêñèìàëüíûé ðàçìåð ìàòðèöû)
+    // S10 - сумма главных миноров 10x10 (такой минор может быть один,
+    // т.к. 10 - максимальный размер матрицы)
     if (flag == 0)
         return;
     S = 0;
@@ -474,7 +473,7 @@ void search_for_coefficients(vector <vector <long long int>> A,
 }
 
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ âûâîä ïîëèíîìà
+// Функция, реализующая вывод полинома
 void output_polynom(vector <long long int> polynom, long long int multiplier, int n)
 {
     std::cout << "\nCharacteristic polynomial:\n";
@@ -518,7 +517,7 @@ void output_polynom(vector <long long int> polynom, long long int multiplier, in
 }
 
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ íàõîæäåíèå âñåõ äåëèòåëåé ÷èñëà
+// Функция, реализующая нахождение всех делителей числа
 void find_divisors(vector <long long int> &divisors, long long int a)
 {
     for (int i=1; i*i <= a; i++)
@@ -534,7 +533,7 @@ void find_divisors(vector <long long int> &divisors, long long int a)
     }
 }
 
-// Ïðîâåðêà íà òî, ÿâëÿåòñÿ ëè ÷èñëî 0 â òèïå double
+// Проверка на то, является ли число 0 в типе double
 bool IsZero(double a)
 {
     return a > -0.0000001 && a < 0.0000001;
@@ -542,10 +541,10 @@ bool IsZero(double a)
 
 
 //**********************************************************************//
-//*************ÂÑÏÎÌÎÃÀÒÅËÜÍÛÅ ÔÓÍÊÖÈÈ ÄËß ÇÀÄÀÍÈß B********************//
+//*************ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ЗАДАНИЯ B********************//
 //**********************************************************************//
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ âûâîä ìàòðèöû â êîíñîëü
+// Функция, реализующая вывод матрицы в консоль
 void output(vector <vector<long long int>> a, int n)
 {
 	std::cout << "----\n";
@@ -560,14 +559,14 @@ void output(vector <vector<long long int>> a, int n)
 }
 
 
-// Ôóíêöèÿ, ðåàëèçóþùàÿ ìåòîä Ãàóññà
+// Функция, реализующая метод Гаусса
 void gauss(vector < vector <long long int>> &matrix_double, int n)
 {
-	// Ðåàëèçóåì ïðÿìîé õîä ìåòîäà Ãàóññà
+	// Реализуем прямой ход метода Гаусса
 	for (int column = 0, row = 0; column < n && row < n; column++)
 	{
 		int row_pilowing = row;
-		// Èùåì îïîðíûé ýëåìåíò (ìàêñèìàëüíûé ïî ìîäóëþ â ñòðîêå)
+		// Ищем опорный элемент (максимальный по модулю в строке)
 		for (int i = row + 1; i < n; ++i)
 		{
 			if (abs(matrix_double[i][column]) > abs(matrix_double[row_pilowing][column]))
@@ -576,11 +575,11 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 			}
 		}
 
-		// Îïîðíûé ýëåìåíò 0 ==> ïåðåõîäèì ê ñëåäóþùåìó ýëåìåíòó â ñòðîêå
+		// Опорный элемент 0 ==> переходим к следующему элементу в строке
 		if (abs((matrix_double[row_pilowing][column])) == 0)
 			continue;
 
-		// ìåíÿåì ñòðîêè ìåñòàìè
+		// меняем строки местами
 		for (int j = 0; j < n; ++j)
 		{
 			long long int c = matrix_double[row_pilowing][j];
@@ -588,7 +587,7 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 			matrix_double[row][j] = c;
 		}
 
-		// Äîìíîæàåì âñå ñëåäóþùèå ñòðîêè íà îïîðíûé ýëåìåíò
+		// Домножаем все следующие строки на опорный элемент
 		long long int tmp = matrix_double[row][column];
 		for (int j = row + 1; j < n; ++j)
 		{
@@ -598,7 +597,7 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 			}
 		}
 
-		// Âû÷èòàåì èç âñåõ ñëåäóþùèõ ñòðîê ïðåäûäóùóþ (÷òîáû â ñòîëáöå îñòàëèñü íóëè)
+		// Вычитаем из всех следующих строк предыдущую (чтобы в столбце остались нули)
 		for (int i = row + 1; i < n; ++i)
 		{
 			long long int  c = matrix_double[i][column] / matrix_double[row][column];
@@ -607,13 +606,13 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 				matrix_double[i][j] = matrix_double[i][j] - c * matrix_double[row][j];
 			}
 		}
-		// Ïåðåõîäèì ê ñëåäóþùåé ñòðîêå
+		// Переходим к следующей строке
 		++row;
 	}
 
-	// Ïðÿìîé õîä ìåòîäà Ãàóññà çàâåðøåí
-	// Ýëåìåíò íà ãëàâíîé äèàãîíàëè îòðèöàòåëüíûé ==> çàìåíèì âñå ýëåìåíòû ñòðîêè
-	// íà ïðîòèâîïîëîæíûå
+	// Прямой ход метода Гаусса завершен
+	// Элемент на главной диагонали отрицательный ==> заменим все элементы строки
+	// на противоположные
 
 	for (int j = 0; j < n; ++j)
 	{
@@ -626,11 +625,11 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 		}
 	}
 
-	// Ðåàëèçóåì îáðàòíûé õîä ìåòîäà Ãàóññà
+	// Реализуем обратный ход метода Гаусса
 	for (int i = n - 1; i > 0; --i)
 	{
 		int pos = i;
-		// Íàõîäèì îòëè÷íîå îò íóëÿ çíà÷åíèå
+		// Находим отличное от нуля значение
 		if (abs(matrix_double[i][i]) == 0)
 		{
 			for (int j = i + 1; j < n; ++j)
@@ -642,13 +641,13 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 				}
 			}
 		}
-		// Âñå ýëåìåíòû ñòðîêè ðàâíû 0 ==> ïåðåõîäèì ê ïðåäûäóùåé
+		// Все элементы строки равны 0 ==> переходим к предыдущей
 		if ((matrix_double[i][pos]) == 0)
 		{
 			continue;
 		}
 
-		// Äîìíîæàåì âñå ïðåäûäóùèå ñòðîêè íà íàéäåííûé îïîðíûé ýëåìåíò
+		// Домножаем все предыдущие строки на найденный опорный элемент
 		long long int c = matrix_double[i][pos];
 		for (int j = 0; j < i; ++j)
 		{
@@ -658,7 +657,7 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 			}
 		}
 
-		// Âû÷èòàåì èç ïðåäûäóùèé ñòðîê òåêóùóþ
+		// Вычитаем из предыдущий строк текущую
 		for (int j = 0; j < i; ++j)
 		{
 			c = matrix_double[j][pos] / matrix_double[i][pos];
@@ -671,7 +670,7 @@ void gauss(vector < vector <long long int>> &matrix_double, int n)
 }
 
 
-// Ôóíêöèÿ, ôîðìèðóþùàÿ ëèíåéíóþ îáîëî÷êó äëÿ äåéñòâèòåëüíîãî êîðíÿ
+// Функция, формирующая линейную оболочку для действительного корня
 void create_span(vector <vector <long long int>> matrix_double, int n,
 				 vector<vector<long long int>> &span, long long int nok)
 {
@@ -683,7 +682,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
             for (int q = 0; q < n; ++q)
 					vect[q] = 0;
             vect[i] = 1;
-            // Ïðîâåðêà (âåêòîð óäîâëåòâîðÿåò âñåì óðàâíåíèÿì ÑËÀÓ)
+            // Проверка (вектор удовлетворяет всем уравнениям СЛАУ)
             bool flag = true;
             for (int k = 0; k < n; ++k)
             {
@@ -702,15 +701,15 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
             if (flag == false)
                 continue;
 
-            //  Ïðîâåðêà íà íàëè÷èå òàêîãî æå âåêòîðà
-            // â ëèíåéíîé îáîëî÷êå
+            //  Проверка на наличие такого же вектора
+            // в линейной оболочке
             if (find(span.begin(), span.end(), vect) != span.end())
             {
                 continue;
             }
 
-            // Âåêòîð ïðîø¸ë âñå ïðîâåðêè ==> äîáàâëÿåì
-            // â ëèíåéíóþ îáîëî÷êó
+            // Вектор прошёл все проверки ==> добавляем
+            // в линейную оболочку
             span.push_back(vect);
 
         }
@@ -733,7 +732,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                         }
                     }
 
-                    // Ïðîâåðêà íà íóëåâîé âåêòîð
+                    // Проверка на нулевой вектор
                     int count_zero = 0;
                     for (int k = 0; k < n; ++k)
                     {
@@ -745,7 +744,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                     if (count_zero == n)
                         continue;
 
-                    // Ïðîâåðêà íà âîçìîìîæíîñòü ñîêðàòèòü âåêòîð íà îäíó èç êîîðäèíàò
+                    // Проверка на возмоможность сократить вектор на одну из координат
                     for (int k=0; k<n; ++k)
                     {
                         if (vect[k] != 0)
@@ -772,7 +771,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                     }
 
 
-                    // Ïðîâåðêà (âåêòîð óäîâëåòâîðÿåò âñåì óðàâíåíèÿì ÑËÀÓ)
+                    // Проверка (вектор удовлетворяет всем уравнениям СЛАУ)
                     bool flag = true;
                     for (int k = 0; k < n; ++k)
                     {
@@ -791,15 +790,15 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                     if (flag == false)
                         continue;
 
-                    //  Ïðîâåðêà íà íàëè÷èå òàêîãî æå âåêòîðà
-                    // â ëèíåéíîé îáîëî÷êå
+                    //  Проверка на наличие такого же вектора
+                    // в линейной оболочке
                     if (find(span.begin(), span.end(), vect) != span.end())
                     {
                         continue;
                     }
 
-                    // Âåêòîð ïðîø¸ë âñå ïðîâåðêè ==> äîáàâëÿåì
-                    // â ëèíåéíóþ îáîëî÷êó
+                    // Вектор прошёл все проверки ==> добавляем
+                    // в линейную оболочку
                     span.push_back(vect);
 
                 }
@@ -819,7 +818,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                         }
                     }
 
-                    // Ïðîâåðêà íà íóëåâîé âåêòîð
+                    // Проверка на нулевой вектор
                     int count_zero = 0;
                     for (int k = 0; k < n; ++k)
                     {
@@ -831,7 +830,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                     if (count_zero == n)
                         continue;
 
-                    // Åñëè ìîæíî ñîêðàòèòü âåêòîð íà îäíó èç êîîðäèíàò - ñîêðàùàåì
+                    // Если можно сократить вектор на одну из координат - сокращаем
                     for (int k=0; k<n; ++k)
                     {
                         if (vect[k] != 0)
@@ -857,7 +856,7 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                         }
                     }
 
-                    // Ïðîâåðêà (âåêòîð óäîâëåòâîðÿåò âñåì óðàâíåíèÿì ÑËÀÓ)
+                    // Проверка (вектор удовлетворяет всем уравнениям СЛАУ)
                     bool flag = true;
                     for (int k = 0; k < n; ++k)
                     {
@@ -876,15 +875,15 @@ void create_span(vector <vector <long long int>> matrix_double, int n,
                     if (flag == false)
                         continue;
 
-                    //  Ïðîâåðêà íà íàëè÷èå òàêîãî æå âåêòîðà
-                    // â ëèíåéíîé îáîëî÷êå
+                    //  Проверка на наличие такого же вектора
+                    // в линейной оболочке
                     if (find(span.begin(), span.end(), vect) != span.end())
                     {
                         continue;
                     }
 
-                    // Âåêòîð ïðîø¸ë âñå ïðîâåðêè ==> äîáàâëÿåì
-                    // â ëèíåéíóþ îáîëî÷êó
+                    // Вектор прошёл все проверки ==> добавляем
+                    // в линейную оболочку
                     span.push_back(vect);
                 }
             }
@@ -904,16 +903,14 @@ int main(int argc, char* argv[])
     if (argc < 2)
         return 0;
 
-   setlocale(0,"");
-
-    // Îòêðûâàåì ôàéë
+    // Открываем файл
     std::ifstream fin;
     fin.open(argv[1]);
 
-    // Ñ÷èòàåì ñòðîêó, ñîäåðæàùóþ ðàçìåð ìàòðèöû
+    // Считаем строку, содержащую размер матрицы
     getline(fin, line);
 
-    // Ïîëó÷èì èç ñòðîêè ðàçìåð ìàòðèöû, ïðåîáðàçîâàâ â öåëîå ÷èñëî
+    // Получим из строки размер матрицы, преобразовав в целое число
     for (pos=0; pos<line.size(); pos++)
     {
         if (line[pos] == '=')
@@ -935,23 +932,23 @@ int main(int argc, char* argv[])
 
     vector <vector <pair <long long int, long long int>>> matrix(n, vector<pair<long long int, long long int>>(n));
     vector <vector <string>> matrix_output(n, vector<string>(n));
-    vector <vector<double>> matrix_double(n, vector<double>(n)); // ìàòðèöà äëÿ çàäàíèÿ b (äåéñòâ. ÷èñëà)
+    vector <vector<double>> matrix_double(n, vector<double>(n)); // матрица для задания b (действ. числа)
     vector <long long int> denominators;
     vector <pair<int, int>> positions;
     pair <int, int> ij;
 
     long long int zn = -1;
 
-    // Ñ÷èòàåì êàæäóþ ñòðîêó (çíà÷åíèÿ ýëåìåíòîâ ìàòðèöû) ïî îòäåëüíîñòè
+    // Считаем каждую строку (значения элементов матрицы) по отдельности
     line = "";
     for (int i=0; i<n; ++i)
     {
         getline(fin,line);
-        //  Èçâëå÷åì èç êàæäîé ñòðîêè çíà÷åíèÿ ïî ïðîáåëàì
+        //  Извлечем из каждой строки значения по пробелам
         line = ' ' + line + ' ';
         int pos_1, pos_2,m;
         pos_1 = pos_2 = m = 0;
-        // pos_1, pos_2 - ïîçèöèè ïåðâîãî è âòîðîãî ïðîáåëîâ ñîîòâåòñòâåííî
+        // pos_1, pos_2 - позиции первого и второго пробелов соответственно
         for (int j=0; j<line.size(); j++)
         {
             if (line[j] == ' ')
@@ -966,7 +963,7 @@ int main(int argc, char* argv[])
                         break;
                     }
                 }
-                // Îáðàáàòûâàåì êàæäîå çíà÷åíèå (ìåæäó äâóìÿ ïðîáåëàìè) îòäåëüíî
+                // Обрабатываем каждое значение (между двумя пробелами) отдельно
                 if (pos_2 != -1)
                 {   string tmp;
                     for (int v=pos_1+1; v<pos_2; v++)
@@ -985,23 +982,23 @@ int main(int argc, char* argv[])
                         }
                     }
 
-                    // Ïðîâåðêà íà âîçìîæíóþ îòðèöàòåëüíîñòü ÷èñëà
+                    // Проверка на возможную отрицательность числа
                     if (tmp[0] == '-')
                     {
                         flag = 1;
                     }
 
-                    // Îòäåëüíî îáðàáîòàåì êàæäóþ äðîáü, ïîëó÷èì ÷èñëèòåëü è çíàìåíàòåëü
+                    // Отдельно обработаем каждую дробь, получим числитель и знаменатель
                     if (q != -1)
                     {
                         long long int numerator=0, denominator=0, dec=0;
 
-                        // Çàïîìèíàåì ïîçèöèþ äðîáè â ìàòðèöå
+                        // Запоминаем позицию дроби в матрице
                         ij.first = i;
                         ij.second = m;
                         positions.push_back(ij);
 
-                        // Ïîëó÷àåì ÷èñëèòåëü äðîáè (ó÷èòûâàÿ çíàê)
+                        // Получаем числитель дроби (учитывая знак)
                         for (int l=q-1; l>=flag; --l)
                         {
                             if (dec != 0)
@@ -1014,13 +1011,13 @@ int main(int argc, char* argv[])
                                 dec *= 10;
                         }
 
-                        // Óìíîæàåì ÷èñëèòåëü íà ìèíóñ 1, åñëè çíàê îòðèöàòåëüíûé
+                        // Умножаем числитель на минус 1, если знак отрицательный
                         if (flag)
                         {
                             numerator *= -1;
                         }
 
-                        // Ïîëó÷àåì çíàìåíàòåëü (èçâëåêàåì ÷èñëî ïîñëå çíàêà äðîáè)
+                        // Получаем знаменатель (извлекаем число после знака дроби)
                         dec = 0;
                         for (int l=tmp.size()-1; l>q; --l)
                         {
@@ -1037,7 +1034,7 @@ int main(int argc, char* argv[])
                         if (std::find(denominators.begin(), denominators.end(), denominator) == denominators.end())
                             denominators.push_back(denominator);
 
-                        // Äîáàâëÿåì â ìàòðèöó âåùåñòâåííîå çíà÷åíèå
+                        // Добавляем в матрицу вещественное значение
                         (matrix[i][m]).first = numerator;
                         (matrix[i][m]).second = denominator;
                         matrix_output[i][m] = tmp;
@@ -1046,7 +1043,7 @@ int main(int argc, char* argv[])
 
                     }
 
-                    // Îáðàáàòûâàåì ñëó÷àé öåëîãî ÷èñëà
+                    // Обрабатываем случай целого числа
                     else
                     {
                         long long int num = 0, dec=0;
@@ -1081,7 +1078,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Âûâîä ñ÷èòàííîé ìàòðèöû
+    // Вывод считанной матрицы
     std::cout << "Matrix:\n";
     for (int i=0; i<n; ++i)
     {
@@ -1092,13 +1089,13 @@ int main(int argc, char* argv[])
         std::cout << "\n";
     }
 
-    // Íàéäåì ÍÎÊ íåñêîëüêèõ ÷èñåë (çíàìåíàòåëåé äðîáè)
+    // Найдем НОК нескольких чисел (знаменателей дроби)
     sort(denominators.begin(), denominators.end());
     zn = accumulate(denominators.begin(), denominators.end(), 1, lcm_);
 
     vector <vector <long long int>>  integer_matrix(n, vector <long long int>(n));
 
-    // Ïðåîáðàçóåì êàæäûé ýëåìåíò ìàòðèöû. Êàæäûé ýëåìåíò áóäåò öåëûì ÷èñëîì
+    // Преобразуем каждый элемент матрицы. Каждый элемент будет целым числом
     for (int i=0; i<n; i++)
     {
         for (int j=0; j<n; ++j)
@@ -1107,15 +1104,15 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Íàéäåì S1,S2,...,Sn - ñóììû ãëàâíûõ ìèíîðîâ ïîðÿäêà K
-    // (êîýôôèöèåíòû õàðàêòåðèñòè÷åñêîãî ìíîãî÷ëåíà)
+    // Найдем S1,S2,...,Sn - суммы главных миноров порядка K
+    // (коэффициенты характеристического многочлена)
     vector <long long int> polynomial(n+1);
     if (zn == -1)
         zn = 1;
     search_for_coefficients(integer_matrix, polynomial, n, zn);
 
-    // Îáðàáîòàåì ñëó÷àé, êîãäà âîçìîæíû äðîáíûå çíà÷åíèÿ
-    // (÷òîáû êîýôôèöèåíòû óðàâíåíèÿ áûëè öåëûìè ÷èñëàìè)
+    // Обработаем случай, когда возможны дробные значения
+    // (чтобы коэффициенты уравнения были целыми числами)
     vector <pair<long long int, int>> d_coeff;
     pair <long long int, int> p;
     for (int i=0; i<n+1; ++i)
@@ -1135,8 +1132,8 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Îïðåäåëÿåì ÷èñëî íà êîòîðîå íóæíî äîìíîæèòü âñå êîýôôèöèåíòû,
-    // ÷òîáû îíè áûëè öåëûìè
+    // Определяем число на которое нужно домножить все коэффициенты,
+    // чтобы они были целыми
     long long int multiplier = 1;
     if (d_coeff.size() != 0)
     {
@@ -1161,7 +1158,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Ïðåîáðàçóåì âñå êîýôôèöèåíòû ìíîãî÷ëåíà â öåëûå ÷èñëà
+    // Преобразуем все коэффициенты многочлена в целые числа
     vector <long long int> polynom(n+1);
     long long int st = 1;
     for (int i=0; i<n+1; i++)
@@ -1171,21 +1168,21 @@ int main(int argc, char* argv[])
         st *= zn;
     }
 
-    // Âûâîä õàðàêòåðèñòè÷åñêîãî ìíîãî÷ëåíà
+    // Вывод характеристического многочлена
     output_polynom(polynom, multiplier, n);
 
-    // Íàéäåì âñå äåëèòåëè ñâîáîäíîãî ÷ëåíà
+    // Найдем все делители свободного члена
     vector <long long int> divisors_a0;
     long long int a0 = abs(polynom[n]);
     find_divisors(divisors_a0, a0);
 
-    // Íàéäåì âñå äåëèòåëè ñòàðøåãî êîýôôèöèåíòà
+    // Найдем все делители старшего коэффициента
     vector <long long int> divisors_an;
     long long int an = abs(polynom[0]);
     find_divisors(divisors_an, an);
 
-    // Íàéäåì âñå âîçìîæíûå êîðíè ïî òåîðåìå î ðàöèîíàëüíûõ êîðíÿõ ïîëèíîìà.
-    // p/q, ãäå p - äåëèòåëü a0, q - äåëèòåëü an
+    // Найдем все возможные корни по теореме о рациональных корнях полинома.
+    // p/q, где p - делитель a0, q - делитель an
     vector <long double> divisors;
     if (divisors_a0.size() != 0)
     {
@@ -1201,9 +1198,9 @@ int main(int argc, char* argv[])
             }
         }
     }
-    // Äîïîëíèòåëü ðàññìîòðèì ñëó÷àé, êîãäà ñâîáîäíûé êîýôôèöèåíò ðàâåí 0
-    // Â òàêîì ñëó÷àå ðàññìîòðèì âñå âîçìîæíûå äåéñòâèòåëüíûå êîðíè 0, +-1,
-    // à òàêæå äåëèòåëè âñåõ êîýôôèöèåíòîâ ïîëèíîìà
+    // Дополнитель рассмотрим случай, когда свободный коэффициент равен 0
+    // В таком случае рассмотрим все возможные действительные корни 0, +-1,
+    // а также делители всех коэффициентов полинома
     else
     {
         divisors.push_back(0);
@@ -1216,7 +1213,7 @@ int main(int argc, char* argv[])
             find_divisors(divisors_coefficient, coefficient);
             for (int j=0; j<divisors_coefficient.size(); ++j)
             {
-                // Äîáàâëÿåì â ñïèñîê âîçìîæíûõ êîðíåé òîëüêî óíèêàëüíûå çíà÷åíèÿ
+                // Добавляем в список возможных корней только уникальные значения
                 if (find(divisors.begin(), divisors.end(), divisors_coefficient[j]) == divisors.end())
                 {
                     divisors.push_back(divisors_coefficient[j]);
@@ -1225,7 +1222,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Íàéäåì âñå ðàöèîíàëüíûå êîðíè ìíîãî÷ëåíà F(x) = 0
+    // Найдем все рациональные корни многочлена F(x) = 0
     vector <double> roots;
     for (int i=0; i<divisors.size(); ++i)
     {
@@ -1244,7 +1241,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    // Âûâîä ðàöèîíàëüíûõ êîðíåé
+    // Вывод рациональных корней
     if (roots.size() != 0)
     {
         std::cout << "\nRational eigenvalues:\n";
@@ -1259,14 +1256,14 @@ int main(int argc, char* argv[])
         std::cout << "\nThere are no rational roots\n";
     }
 
-    //******************************ÇÀÄÀÍÈÅ B******************************************//
+    //******************************ЗАДАНИЕ B******************************************//
     //********************************************************************************//
 
 
-    // Äëÿ êàæäîãî êîðíÿ ôîðìèðóåì ìàòðèöó, (âû÷èòàÿ çíà÷åíèå
-    // êîðíÿ èç ýëåìåíòîâ, ñòîÿùèõ íà ãëàâíîé äèàãîíàëè) +
-    // äîìíîæàåì âñå ýëåìåíòû íà ÍÎÊ çíàìåíàòåëåé, ÷òîáû ìàòðèöà ñîñòîÿëà
-    // èç öåëûõ ÷èñåë
+    // Для каждого корня формируем матрицу, (вычитая значение
+    // корня из элементов, стоящих на главной диагонали) +
+    // домножаем все элементы на НОК знаменателей, чтобы матрица состояла
+    // из целых чисел
 
     vector<vector <long long int>> C(n, vector <long long int>(n));
     vector <vector<double>> D(n, vector<double>(n));
@@ -1283,7 +1280,7 @@ int main(int argc, char* argv[])
         {
             for (int k=0; k<n; ++k)
             {
-                // Ýëåìåíò ñòîèò íà ãëàâíîé äèàãîíàëè ==> âû÷èòàåì èç íåãî çíà÷åíèå êîðíÿ
+                // Элемент стоит на главной диагонали ==> вычитаем из него значение корня
                 if (j == k)
                 {
                     if (((matrix[j][k]).second) == 1)
@@ -1295,7 +1292,7 @@ int main(int argc, char* argv[])
                         matrix_wr[j][k] = ((matrix[j][k]).first)*zn/((matrix[j][k]).second) - root*zn;
                     }
                 }
-                // Ýëåìåíò íå ñòîèò íà ãëàâíîé äèàãîíàëè ==> äîìíîæàåì åãî íà ÍÎÊ âñåõ çíàìåíàòåëåé
+                // Элемент не стоит на главной диагонали ==> домножаем его на НОК всех знаменателей
                 else
                 {
                     if (((matrix[j][k]).second) == 1)
@@ -1310,17 +1307,17 @@ int main(int argc, char* argv[])
             }
         }
 
-        // Ðåøàåì ÑËÀÓ ìåòîäîì Ãàóññà
+        // Решаем СЛАУ методом Гаусса
         gauss(matrix_wr, n);
 
-        // Ïîëó÷èì ôóíäàìåíòàëüíóþ ñèñòåìó ðåøåíèé
-        // Ôîðìèðóåì ëèíåéíóþ îáîëî÷êó
+        // Получим фундаментальную систему решений
+        // Формируем линейную оболочку
 
         vector <vector <long long int>> span;
 
         create_span(matrix_wr, n, span, zn);
 
-        // Âûâîä ëèíåéíîé îáîëî÷êè
+        // Вывод линейной оболочки
         if (span.size() != 0)
         {
             std::cout << "L(" << root << ") = span ( ";
@@ -1385,7 +1382,7 @@ int main(int argc, char* argv[])
 
         std::cout << "C^(-1):\n";
 
-        // Íàéäåì îáðàòíóþ ê C ìàòðèöó, òðàíñïîíèðîâàâ ñîþçíóþ ìàòðèöó
+        // Найдем обратную к C матрицу, транспонировав союзную матрицу
         long long** matrix_tmp = new long long* [n];
         for (int i = 0; i < n; i++)
         {
@@ -1401,7 +1398,7 @@ int main(int argc, char* argv[])
         det = determinant(matrix_tmp, n);
         //std::cout << "det = " << det << "\n";
 
-        // Íàéäåì ñîþçíóþ ìàòðèöó
+        // Найдем союзную матрицу
         long long** union_matrix = new long long* [n];
         for (int i = 0; i < n; i++)
         {
@@ -1479,7 +1476,7 @@ int main(int argc, char* argv[])
     }
 
 
-    // Çàêðûâàåì ôàéë
+    // Закрываем файл
     fin.close();
     return 0;
 }
